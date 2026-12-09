@@ -40,6 +40,15 @@ export default defineConfig({
             { text: '主题与文章列表', link: '/stateful/' },
             { text: 'Quorum 与角色感知的变更与中断', link: '/stateful/quorum-role-aware' },
             {
+              text: '重状态系统的沙箱化（dbfork）',
+              items: [
+                { text: '（一）从控制论、波普尔哲学到 MCP 四大陷阱', link: '/stateful/sandbox/01-philosophy-and-mcp-traps' },
+                { text: '（二）时空折叠：块级 CoW 与零恢复 1 秒克隆', link: '/stateful/sandbox/02-storage-cow-and-instant-boot' },
+                { text: '（三）同构与欺骗：小沙箱复刻生产执行计划', link: '/stateful/sandbox/03-cbo-equivalence-and-logical-io-judge' },
+                { text: '（四）深水区突围与 5 条通用系统设计公理', link: '/stateful/sandbox/04-deep-waters-and-5-design-axioms' },
+              ],
+            },
+            {
               text: '故障案例',
               items: [
                 { text: 'fs.aio-max-nr 耗尽导致实例初始化失败', link: '/stateful/cases/aio-max-nr' },

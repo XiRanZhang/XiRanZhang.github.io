@@ -19,6 +19,11 @@ Kubernetes 的调度与运维抽象是为无状态负载设计的：管理 Pod�
 ## 已发布
 
 - [Quorum 与角色感知的变更与中断](./quorum-role-aware.md) —— 滚动升级、节点排空、并发运维如何依次击穿 quorum，以及 KubeBlocks 是怎么把这部分语义引入控制面的。
+- **专题连载：重状态系统的沙箱化（[dbfork](https://github.com/XiRanZhang/dbfork)）**
+  - [（一）从控制论、波普尔哲学到 AI 裸连生产库的 4 大陷阱](./sandbox/01-philosophy-and-mcp-traps.md) —— 为什么光有 MCP 直连生产从库仍然会引发 Buffer Pool 洗劫与 MDL 锁传染雪崩，以及三大技术路线的得失对比。
+  - [（二）时空折叠：如何用块级 CoW 与零恢复预烘焙在 1 秒内克隆大库](./sandbox/02-storage-cow-and-instant-boot.md) —— 剖析 OverlayFS 在 MySQL 大表上的 `copy_up` 陷阱，用 `XFS Reflink` / `APFS` + `Clean Shutdown` 预烘焙把数十分钟恢复压缩到毫秒级。
+  - [（三）同构与欺骗：512MB 小沙箱如何 100% 复刻 64GB 生产库的执行计划](./sandbox/03-cbo-equivalence-and-logical-io-judge.md) —— 揭秘 MySQL 8.0 `mysql.engine_cost` 动态缓存代价与 PG `effective_cache_size`，用逻辑读页数（`Innodb_buffer_pool_read_requests`）与 `CRC32` 异或哈希打造硬件无关的审判器。
+  - [（四）深水区突围：并发锁仿真、时间漂移与 5 条通用设计公理](./sandbox/04-deep-waters-and-5-design-axioms.md) —— 解决背景并发锁冲突、`SESSION timestamp` 时间窗口平移、写放大配额熔断，并提炼出 5 条通用系统设计公理。
 - [fs.aio-max-nr 耗尽：MySQL 实例初始化失败](./cases/aio-max-nr.md) —— 节点级内核配额被现有实例占满，新实例在 `io_setup()` 上确定性失败；CPU 和内存还有余量也救不了。
 - [内核 OOM Killer：MySQL 实例起不来](./cases/oom-killer.md) —— 启动峰值打穿 cgroup 上限，崩溃恢复又把内存需求推高，形成重启闭环。
 - [XtraBackup 8.0 热备为什么全程持锁](./cases/xtrabackup-backup-lock-replica-lag.md) —— backup lock 只挡 DDL，但备份跑在从库时，一条 DDL 的等待会被提交顺序放大成整段复制延迟。
