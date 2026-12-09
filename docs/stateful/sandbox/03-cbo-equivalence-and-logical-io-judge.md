@@ -92,6 +92,12 @@ FLUSH OPTIMIZER_COSTS;
 | <span style="white-space:nowrap"><strong>④ 全局缓存池</strong></span> | `innodb_buffer_pool_size` / `shared_buffers` | **缩水至 512M + 代价欺骗** | 物理上保护宿主机不 OOM，逻辑上通过代价欺骗保持大内存选路。 |
 | <span style="white-space:nowrap"><strong>⑤ 底层落盘层</strong></span> | `flush_log_at_trx_commit=0`, `doublewrite=OFF` | **改写为非持久化模式** | 位于存储引擎底层 I/O 刷盘层，对上层优化器和 B+ 树扫描完全透明。 |
 
+::: info 业界实践与参考引用（优化器环境欺骗与 CBO 等效复现）
+- **MySQL 8.0 Optimizer Cost Model (`mysql.engine_cost`)**：MySQL 官方从 5.7/8.0 起引入可配置代价模型，明确区分内存缓存命中页（`memory_block_read_cost = 0.25`）与磁盘未命中页（`io_block_read_cost = 1.0`）的优化器权重。由于实例重启后 Buffer Pool 冷热状态变化会导致执行计划跳变（Plan Flip），通过 `mysql.engine_cost` 固定代价比例是内核级复现稳定计划的标准手段（参见 [MySQL 8.0 Reference Manual: The Optimizer Cost Model](https://dev.mysql.com/doc/refman/8.0/en/cost-model.html)）。
+- **PostgreSQL `effective_cache_size` 咨询参数设计**：PostgreSQL 官方文档明确指出，`effective_cache_size` 不分配任何物理内存，仅作为优化器估算索引扫描期间磁盘页驻留内存概率的输入参数（参见 [PostgreSQL Documentation: Planner Cost Constants](https://www.postgresql.org/docs/current/runtime-config-query.html#GUC-EFFECTIVE-CACHE-SIZE)）。**Postgres.ai (Joe Bot)** 在小规格容器沙箱中复现生产大库执行计划时，正是通过对齐该参数与统计信息表来实现计划等效。
+- **TiDB `PLAN REPLAYER` & Oracle `DBMS_STATS.EXPORT_SCHEMA_STATS`**：分布式数据库与商业数据库为了在本地轻量测试环境复现线上慢 SQL 的优化器行为，普遍采用“导出线上 Session 变量 + 表级基数统计信息 + 列直方图（Histograms）并在测试库锁定统计信息自动更新”的同构复现方案（参见 [TiDB Docs: Use PLAN REPLAYER to Save and Restore Cluster Site Information](https://docs.pingcap.com/tidb/stable/sql-plan-replayer)）。
+:::
+
 ---
 
 ## 4. 审判引擎设计：为什么必须抛弃“耗时”，改用“逻辑读页数 + 异或哈希”？
@@ -164,6 +170,11 @@ FROM (
   1. **无需把百万行结果集拉回客户端内存**：计算全部在数据库存储引擎内部流式完成，网络只返回 8 个字节的整数；
   2. **满足交换律与结合律**：即使未指定 `ORDER BY` 导致新老执行计划返回行的物理顺序不同，异或（XOR）运算的结果也完全恒等；
   3. **一票否决制**：在 `dbfork` 的审判状态机（`judge.Evaluate`）中，只要 `Clone A` 和 `Clone B` 的 `total_rows` 或 `result_checksum` 出现哪怕 1 bit 的差异，无论性能提升了多少倍，直接判定为 **`REJECTED_DATA_MISMATCH`（红灯拦截）**！
+
+::: info 业界实践与参考引用（硬件无关逻辑 I/O 度量与流式异或校验和）
+- **Oracle SQL Performance Analyzer (SPA) & SQL Server Logical Reads**：在工业级回归测试工具 Oracle RAT (Real Application Testing) 中，判定 SQL 变更是否发生性能退化（Plan Regression）的核心指标正是 **`Buffer Gets`（逻辑读块数）** 而非易受环境干扰的 `Elapsed Time`（参见 [Oracle Database Testing Guide: SQL Performance Analyzer](https://docs.oracle.com/en/database/oracle/oracle-database/19/ratug/sql-performance-analyzer.html)）。
+- **Percona `pt-table-checksum` & GitHub `gh-ost` 的流式异或哈希算法**：在不把全表数据拉回客户端的前提下校验两个实例或两张表的数据是否 100% 一致，数据库开源界公认的黄金标准正是 Percona 提出的 **`COUNT(*) + BIT_XOR(CRC32(CONCAT_WS('#', col1, col2, ...)))`** 聚合算法——利用 `BIT_XOR` 的交换律消除行序差异，以极低的网络开销实现数学级一致性证明（参见 [Percona Toolkit Documentation: `pt-table-checksum`](https://docs.percona.com/percona-toolkit/pt-table-checksum.html)）。
+:::
 
 ---
 
