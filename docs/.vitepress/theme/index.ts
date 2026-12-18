@@ -19,7 +19,10 @@ const REDIRECTS: Record<string, string> = {
   '/gh-ost/goinception-720-backup-thread-id': '/mysql/goinception-720-backup-thread-id',
   '/gh-ost/count-distinct-shard-merge': '/mysql/count-distinct-shard-merge',
   '/stateful/cases/xtrabackup-backup-lock-replica-lag': '/mysql/xtrabackup-backup-lock-replica-lag',
-  '/stateful/cases/replica-lag-false-zero-sbm': '/mysql/replica-lag-false-zero-sbm'
+  '/stateful/cases/replica-lag-false-zero-sbm': '/mysql/replica-lag-false-zero-sbm',
+  // 根级页面带尾斜杠在 GH Pages 上没有对应目录（无 about/index.html），
+  // 会落到 404 fallback；归一到无尾斜杠的真实文件
+  '/about/': '/about'
 }
 
 export default {
