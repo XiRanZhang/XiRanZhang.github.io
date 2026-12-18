@@ -7,7 +7,7 @@ editLink: false
 
 这个栏目只有一条主线：**MySQL 在线改表**。前面是对 gh-ost 机制的拆解，后面是在它上面踩过的坑——每篇都按「现象 → 定位 → 根因 → 取舍」写，而不是罗列参数。
 
-> 其中两篇是对 **goInception** 的 PR 复盘。它们不在 gh-ost 仓库里，但属于同一条链路：gh-ost 负责改表，goInception 负责调用它、解析它的输出、校验它的结果——好几个问题恰恰出在两者的接缝上。
+> 其中两篇是对 **goInception** 的 PR 复盘，一篇是**分库分表中间件 Gaea** 的改写事故复盘。它们不在 gh-ost 仓库里，但属于同一条链路：gh-ost 负责改表，goInception 负责调用它、解析它的输出、校验它的结果，Gaea 负责把业务 SQL 路由和改写到分片——好几个问题恰恰出在两者的接缝上。
 
 ## 机制
 
@@ -19,6 +19,7 @@ editLink: false
 
 - [gh-ost 管道死锁：一次 3 行修复背后的定位过程](./goinception-718-ghost-pipe-deadlock.md) —— `session/osc.go`，+3 −6。从 `strace` 推到"把逻辑完成误当成进程结束"，以及顺带发现的第二个静默 bug。
 - [备份校验的线程号错配：把亚毫秒竞态变成确定性复现](./goinception-720-backup-thread-id.md) —— 5 个文件，+632 −2（其中 520 行是测试）。身份取自另一条连接，以及怎么用连接池的 LIFO 语义把"间歇性"变成构造保证。
+- [COUNT(DISTINCT) 跨分片聚合错误与 JOIN 改写事故](./count-distinct-shard-merge.md) —— 各分片局部计数直接相加，结果虚大 20 多倍；修复的改写又在 JOIN 上踩了 AST 形状假设的雷。聚合可分解性、多趟改写管线的形状契约、特性交叉项的测试盲区。
 
 ## 贡献索引
 

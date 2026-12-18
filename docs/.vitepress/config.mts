@@ -70,6 +70,7 @@ export default defineConfig({
             { text: 'DROP 旧表后连接数暴涨', link: '/gh-ost/gh-ost-critical-load-connection-spike' },
             { text: '复盘 · 管道死锁（goInception #718）', link: '/gh-ost/goinception-718-ghost-pipe-deadlock' },
             { text: '复盘 · 线程号错配（goInception #720）', link: '/gh-ost/goinception-720-backup-thread-id' },
+            { text: 'COUNT(DISTINCT) 跨分片聚合错误与 JOIN 改写事故', link: '/gh-ost/count-distinct-shard-merge' },
           ],
         },
       ],
