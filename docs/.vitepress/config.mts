@@ -28,7 +28,7 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: '有状态负载', link: '/stateful/' },
-      { text: 'gh-ost', link: '/gh-ost/' },
+      { text: 'MySQL', link: '/mysql/' },
       { text: '关于', link: '/about/' },
     ],
 
@@ -49,28 +49,48 @@ export default defineConfig({
               ],
             },
             {
-              text: '故障案例',
+              text: '故障案例（节点与内核）',
               items: [
                 { text: 'fs.aio-max-nr 耗尽导致实例初始化失败', link: '/stateful/cases/aio-max-nr' },
                 { text: '内核 OOM Killer 导致实例起不来', link: '/stateful/cases/oom-killer' },
-                { text: 'XtraBackup backup lock 导致从库延迟', link: '/stateful/cases/xtrabackup-backup-lock-replica-lag' },
-                { text: 'Seconds_Behind_Master 假 0 与跨地域追 binlog', link: '/stateful/cases/replica-lag-false-zero-sbm' },
               ],
             },
           ],
         },
       ],
-      '/gh-ost/': [
+      '/mysql/': [
         {
-          text: 'gh-ost 实战笔记',
+          text: 'MySQL 运维与中间件',
           items: [
-            { text: '总览与贡献索引', link: '/gh-ost/' },
-            { text: '原理及源码解析', link: '/gh-ost/gh-ost-principles-and-source' },
-            { text: '加唯一索引为什么会静默丢数据', link: '/gh-ost/gh-ost-unique-index-data-loss' },
-            { text: 'DROP 旧表后连接数暴涨', link: '/gh-ost/gh-ost-critical-load-connection-spike' },
-            { text: '复盘 · 管道死锁（goInception #718）', link: '/gh-ost/goinception-718-ghost-pipe-deadlock' },
-            { text: '复盘 · 线程号错配（goInception #720）', link: '/gh-ost/goinception-720-backup-thread-id' },
-            { text: 'COUNT(DISTINCT) 跨分片聚合错误与 JOIN 改写事故', link: '/gh-ost/count-distinct-shard-merge' },
+            { text: '总览与贡献索引', link: '/mysql/' },
+            {
+              text: '在线改表（gh-ost）',
+              items: [
+                { text: '原理及源码解析', link: '/mysql/gh-ost-principles-and-source' },
+                { text: '加唯一索引为什么会静默丢数据', link: '/mysql/gh-ost-unique-index-data-loss' },
+                { text: 'DROP 旧表后连接数暴涨', link: '/mysql/gh-ost-critical-load-connection-spike' },
+              ],
+            },
+            {
+              text: '变更平台（goInception）',
+              items: [
+                { text: '复盘 · 管道死锁（#718）', link: '/mysql/goinception-718-ghost-pipe-deadlock' },
+                { text: '复盘 · 线程号错配（#720）', link: '/mysql/goinception-720-backup-thread-id' },
+              ],
+            },
+            {
+              text: '分库分表中间件（Gaea）',
+              items: [
+                { text: 'COUNT(DISTINCT) 跨分片聚合与 JOIN 改写事故', link: '/mysql/count-distinct-shard-merge' },
+              ],
+            },
+            {
+              text: '备份与复制',
+              items: [
+                { text: 'XtraBackup backup lock 导致从库延迟', link: '/mysql/xtrabackup-backup-lock-replica-lag' },
+                { text: 'Seconds_Behind_Master 假 0 与跨地域追 binlog', link: '/mysql/replica-lag-false-zero-sbm' },
+              ],
+            },
           ],
         },
       ],
